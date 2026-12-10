@@ -2888,7 +2888,9 @@
 			Targets: "Kohteet",
 			"Each row controls one chart series.": "Jokainen rivi ohjaa yhtä kaaviosarjaa.",
 			"Add target": "Lisää kohde",
-			"Chart preferences": "Kaavioasetukset"
+			"Chart preferences": "Kaavioasetukset",
+			"With datapoints": "Datapisteelliset",
+			"Add every entity that has a datapoint in the visible time range": "Lisää kaikki entiteetit, joilla on datapiste näkyvällä aikavälillä"
 		};
 	}));
 	//#endregion
@@ -3699,7 +3701,9 @@
 			Targets: "Cibles",
 			"Each row controls one chart series.": "Chaque ligne contrôle une série du graphique.",
 			"Add target": "Ajouter une cible",
-			"Chart preferences": "Préférences du graphique"
+			"Chart preferences": "Préférences du graphique",
+			"With datapoints": "Avec points de données",
+			"Add every entity that has a datapoint in the visible time range": "Ajouter toutes les entités ayant un point de données dans la plage visible"
 		};
 	}));
 	//#endregion
@@ -4510,7 +4514,9 @@
 			Targets: "Ziele",
 			"Each row controls one chart series.": "Jede Zeile steuert eine Diagrammserie.",
 			"Add target": "Ziel hinzufügen",
-			"Chart preferences": "Diagrammeinstellungen"
+			"Chart preferences": "Diagrammeinstellungen",
+			"With datapoints": "Mit Datenpunkten",
+			"Add every entity that has a datapoint in the visible time range": "Alle Entitäten mit einem Datenpunkt im sichtbaren Zeitraum hinzufügen"
 		};
 	}));
 	//#endregion
@@ -5321,7 +5327,9 @@
 			Targets: "Objetivos",
 			"Each row controls one chart series.": "Cada fila controla una serie del gráfico.",
 			"Add target": "Añadir objetivo",
-			"Chart preferences": "Preferencias del gráfico"
+			"Chart preferences": "Preferencias del gráfico",
+			"With datapoints": "Con puntos de datos",
+			"Add every entity that has a datapoint in the visible time range": "Añadir todas las entidades con un punto de datos en el intervalo visible"
 		};
 	}));
 	//#endregion
@@ -6132,7 +6140,9 @@
 			Targets: "Alvos",
 			"Each row controls one chart series.": "Cada linha controla uma série do gráfico.",
 			"Add target": "Adicionar alvo",
-			"Chart preferences": "Preferências do gráfico"
+			"Chart preferences": "Preferências do gráfico",
+			"With datapoints": "Com pontos de dados",
+			"Add every entity that has a datapoint in the visible time range": "Adicionar todas as entidades com um ponto de dados no intervalo visível"
 		};
 	}));
 	//#endregion
@@ -6943,7 +6953,9 @@
 			Targets: "目标",
 			"Each row controls one chart series.": "每一行控制一条图表序列。",
 			"Add target": "添加目标",
-			"Chart preferences": "图表偏好设置"
+			"Chart preferences": "图表偏好设置",
+			"With datapoints": "有数据点的",
+			"Add every entity that has a datapoint in the visible time range": "添加在可见时间范围内有数据点的所有实体"
 		};
 	}));
 	//#endregion
@@ -7262,6 +7274,17 @@
 			if (deviceId && selectedDevices.has(deviceId) || areaId && selectedAreas.has(areaId) || labels.some((labelId) => selectedLabels.has(labelId))) resolved.add(entityId);
 		});
 		return [...resolved];
+	}
+	/**
+	* Entity ids linked to any of the given datapoints, in first-seen order, without
+	* duplicates or ids listed in `exclude`. Only direct entity links count:
+	* datapoints linked to a device, area or label do not add every entity under it.
+	*/
+	function entityIdsWithDatapoints(events, exclude = []) {
+		const skip = new Set(exclude);
+		const found = /* @__PURE__ */ new Set();
+		for (const event of events ?? []) for (const entityId of normalizeEntityIds(event?.entity_ids)) if (!skip.has(entityId)) found.add(entityId);
+		return [...found];
 	}
 	function panelConfigTarget(panelCfg) {
 		if (!panelCfg) return {};
@@ -37097,6 +37120,14 @@
     outline: none;
   }
 
+  .history-targets-links {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dp-spacing-md);
+    flex: 0 0 auto;
+  }
+
+  .history-targets-with-datapoints,
   .history-targets-clear-all {
     flex: 0 0 auto;
     background: none;
@@ -37113,6 +37144,8 @@
     opacity: 0.85;
   }
 
+  .history-targets-with-datapoints:hover,
+  .history-targets-with-datapoints:focus-visible,
   .history-targets-clear-all:hover,
   .history-targets-clear-all:focus-visible {
     opacity: 1;
@@ -37401,6 +37434,10 @@
 			ev.stopPropagation();
 			this._emit("dp-targets-clear-all");
 		}
+		_onAddTargetsWithDatapoints(ev) {
+			ev.stopPropagation();
+			this._emit("dp-targets-add-with-datapoints");
+		}
 		_onCollapsedEntityClick(ev, entityId) {
 			ev.stopPropagation();
 			this._emit("dp-collapsed-entity-click", {
@@ -37465,13 +37502,23 @@
             <ha-icon icon="mdi:playlist-plus"></ha-icon>
             <span>${msg("Add target")}</span>
           </button>
-          ${this.rows.length >= 1 ? b`<button
-                type="button"
-                class="history-targets-clear-all"
-                @click=${this._onClearAllTargets}
-              >
-                ${msg("Clear all")}
-              </button>` : A}
+          <div class="history-targets-links">
+            <button
+              type="button"
+              class="history-targets-with-datapoints"
+              title=${msg("Add every entity that has a datapoint in the visible time range")}
+              @click=${this._onAddTargetsWithDatapoints}
+            >
+              ${msg("With datapoints")}
+            </button>
+            ${this.rows.length >= 1 ? b`<button
+                  type="button"
+                  class="history-targets-clear-all"
+                  @click=${this._onClearAllTargets}
+                >
+                  ${msg("Clear all")}
+                </button>` : A}
+          </div>
         </div>
 
         <!--
@@ -45580,6 +45627,7 @@
 				this._openTargetPicker(ev.detail?.buttonEl ?? void 0);
 			}}
           @dp-targets-clear-all=${() => this._clearAllSeriesRows()}
+          @dp-targets-add-with-datapoints=${() => this._addTargetsWithDatapoints()}
           @dp-collapsed-entity-click=${(ev) => {
 				const { entityId, buttonEl } = ev.detail || {};
 				if (!entityId) return;
@@ -46717,6 +46765,32 @@
 			this._syncSeriesState();
 			this._saveSessionState();
 			this._renderTargetRows();
+			this._syncControls();
+			this._updateUrl({ push: true });
+			this._renderContent();
+		}
+		/** The time range the chart shows: the committed zoom, else the page range. */
+		_visibleTimeRange() {
+			const zoom = this._chartZoomCommittedRange;
+			if (zoom && Number.isFinite(+zoom.start) && Number.isFinite(+zoom.end)) return {
+				start: /* @__PURE__ */ new Date(+zoom.start),
+				end: /* @__PURE__ */ new Date(+zoom.end)
+			};
+			if (!this._startTime || !this._endTime) return null;
+			return {
+				start: this._startTime,
+				end: this._endTime
+			};
+		}
+		/** Add every entity linked to a datapoint (point or range) that overlaps
+		*  the visible time range, skipping entities that are already targets. */
+		async _addTargetsWithDatapoints() {
+			const range = this._visibleTimeRange();
+			if (!this._hass || !range) return;
+			const entityIds = entityIdsWithDatapoints(await fetchEvents(this._hass, range.start.toISOString(), range.end.toISOString(), void 0), this._seriesRows.map((row) => row.entity_id));
+			if (!entityIds.length) return;
+			this._addSeriesRows(entityIds);
+			this._saveSessionState();
 			this._syncControls();
 			this._updateUrl({ push: true });
 			this._renderContent();
