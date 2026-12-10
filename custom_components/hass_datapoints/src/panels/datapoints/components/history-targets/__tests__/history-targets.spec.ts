@@ -181,6 +181,28 @@ describe("history-targets", () => {
     });
   });
 
+  describe("GIVEN no target rows (expanded)", () => {
+    beforeEach(async () => {
+      el = createElement({ rows: [] });
+      await el.updateComplete;
+    });
+
+    describe("WHEN the 'With datapoints' link is clicked", () => {
+      it("THEN fires dp-targets-add-with-datapoints", async () => {
+        expect.assertions(1);
+        const events: Event[] = [];
+        el.addEventListener("dp-targets-add-with-datapoints", (ev) =>
+          events.push(ev)
+        );
+        el.shadowRoot!.querySelector<HTMLElement>(
+          ".history-targets-with-datapoints"
+        )!.click();
+        await el.updateComplete;
+        expect(events.length).toBe(1);
+      });
+    });
+  });
+
   describe("GIVEN a single target row (expanded)", () => {
     beforeEach(async () => {
       el = createElement({

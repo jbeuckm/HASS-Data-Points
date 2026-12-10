@@ -23,6 +23,7 @@ import {
   slugifySeriesName,
 } from "@/lib/domain/history-series";
 import {
+  entityIdsWithDatapoints,
   normalizeEntityIds,
   normalizeTargetValue,
   panelConfigTarget,
@@ -68,6 +69,7 @@ import {
   type AiQueryBriefMonitorContext,
 } from "@/lib/history-page/ai-query-brief";
 import { fetchMonitors, type AnomalyMonitor } from "@/lib/data/monitors-api";
+import { fetchEvents } from "@/lib/data/events-api";
 import {
   isRelativeDateWindow,
   type NormalizedHistoryDateWindow,
@@ -1926,6 +1928,8 @@ export class HassDatapointsHistoryPanel extends LitElement {
             this._openTargetPicker(ev.detail?.buttonEl ?? undefined);
           }}
           @dp-targets-clear-all=${() => this._clearAllSeriesRows()}
+          @dp-targets-add-with-datapoints=${() =>
+            this._addTargetsWithDatapoints()}
           @dp-collapsed-entity-click=${(
             ev: DetailEvent<{
               entityId?: string;
@@ -3746,6 +3750,45 @@ export class HassDatapointsHistoryPanel extends LitElement {
     this._syncSeriesState();
     this._saveSessionState();
     this._renderTargetRows();
+    this._syncControls();
+    this._updateUrl({ push: true });
+    this._renderContent();
+  }
+
+  /** The time range the chart shows: the committed zoom, else the page range. */
+  _visibleTimeRange(): Nullable<{ start: Date; end: Date }> {
+    const zoom = this._chartZoomCommittedRange;
+    if (zoom && Number.isFinite(+zoom.start) && Number.isFinite(+zoom.end)) {
+      return { start: new Date(+zoom.start), end: new Date(+zoom.end) };
+    }
+    if (!this._startTime || !this._endTime) {
+      return null;
+    }
+    return { start: this._startTime, end: this._endTime };
+  }
+
+  /** Add every entity linked to a datapoint (point or range) that overlaps
+   *  the visible time range, skipping entities that are already targets. */
+  async _addTargetsWithDatapoints() {
+    const range = this._visibleTimeRange();
+    if (!this._hass || !range) {
+      return;
+    }
+    const events = await fetchEvents<{ entity_ids?: unknown }>(
+      this._hass,
+      range.start.toISOString(),
+      range.end.toISOString(),
+      undefined
+    );
+    const entityIds = entityIdsWithDatapoints(
+      events,
+      this._seriesRows.map((row) => row.entity_id)
+    );
+    if (!entityIds.length) {
+      return;
+    }
+    this._addSeriesRows(entityIds);
+    this._saveSessionState();
     this._syncControls();
     this._updateUrl({ push: true });
     this._renderContent();
