@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   control,
   createHassFixture,
   emitControlEvent,
+  END,
   mountPanel,
   PanelCardFixture,
   settlePanel,
+  START,
   usePanelFixture,
 } from "./panel-fixture";
 
@@ -40,6 +42,38 @@ describe("GIVEN the mounted history targets", () => {
           ) as PanelCardFixture
         ).config.entities
       ).toEqual(["sensor.temperature", "sensor.humidity"]);
+    });
+  });
+  describe("WHEN 'With datapoints' is clicked", () => {
+    it("THEN adds each entity with a datapoint in the visible range once", async () => {
+      expect.assertions(2);
+      const { hass, sendMessagePromise } = createHassFixture({
+        events: [
+          { id: "a", entity_ids: ["sensor.humidity", "sensor.temperature"] },
+          { id: "b", entity_ids: ["sensor.humidity"] },
+        ],
+      });
+      const panel = await mountPanel(hass);
+      const targets = control(panel.shadowRoot!, "history-targets");
+      targets
+        .shadowRoot!.querySelector<HTMLButtonElement>(
+          ".history-targets-with-datapoints"
+        )!
+        .click();
+      await vi.waitFor(() => {
+        if (targets.rows.length < 2) {
+          throw new Error("rows not added yet");
+        }
+      });
+      expect(targets.rows.map((row) => row.entity_id)).toEqual([
+        "sensor.temperature",
+        "sensor.humidity",
+      ]);
+      expect(sendMessagePromise).toHaveBeenCalledWith({
+        type: "hass_datapoints/events",
+        start_time: START,
+        end_time: END,
+      });
     });
   });
   describe("WHEN a series emits visibility and color changes", () => {

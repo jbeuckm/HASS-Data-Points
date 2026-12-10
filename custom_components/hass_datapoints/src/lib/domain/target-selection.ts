@@ -166,6 +166,27 @@ export function resolveEntityIdsFromTarget(
   return [...resolved];
 }
 
+/**
+ * Entity ids linked to any of the given datapoints, in first-seen order, without
+ * duplicates or ids listed in `exclude`. Only direct entity links count:
+ * datapoints linked to a device, area or label do not add every entity under it.
+ */
+export function entityIdsWithDatapoints(
+  events: Nullable<Array<Nullable<{ entity_ids?: unknown }>>> | undefined,
+  exclude: Iterable<string> = []
+): string[] {
+  const skip = new Set(exclude);
+  const found = new Set<string>();
+  for (const event of events ?? []) {
+    for (const entityId of normalizeEntityIds(event?.entity_ids)) {
+      if (!skip.has(entityId)) {
+        found.add(entityId);
+      }
+    }
+  }
+  return [...found];
+}
+
 export function panelConfigTarget(
   panelCfg: Nullable<PanelTargetConfig> | undefined
 ): Partial<NormalizedTargetSelection> {

@@ -29,6 +29,7 @@ import "@/molecules/target-row-list/target-row-list";
  * @fires dp-targets-add-click       — `{ buttonEl }` when an add-target button is clicked (expanded inline button or collapsed "+")
  * @fires dp-targets-prefs-click     — `{}` when the collapsed preferences button is clicked
  * @fires dp-targets-clear-all       — `{}` when the "Clear all" text link is clicked
+ * @fires dp-targets-add-with-datapoints  — `{}` when the "With datapoints" text link is clicked
  * @fires dp-collapsed-entity-click  — `{ entityId: string, buttonEl: HTMLElement }` when a collapsed summary icon is clicked
  */
 @localized()
@@ -115,6 +116,11 @@ export class HistoryTargets extends LitElement {
     this._emit("dp-targets-clear-all");
   }
 
+  private _onAddTargetsWithDatapoints(ev: Event): void {
+    ev.stopPropagation();
+    this._emit("dp-targets-add-with-datapoints");
+  }
+
   private _onCollapsedEntityClick(ev: Event, entityId: string): void {
     ev.stopPropagation();
     this._emit("dp-collapsed-entity-click", {
@@ -191,15 +197,27 @@ export class HistoryTargets extends LitElement {
             <ha-icon icon="mdi:playlist-plus"></ha-icon>
             <span>${msg("Add target")}</span>
           </button>
-          ${this.rows.length >= 1
-            ? html`<button
-                type="button"
-                class="history-targets-clear-all"
-                @click=${this._onClearAllTargets}
-              >
-                ${msg("Clear all")}
-              </button>`
-            : nothing}
+          <div class="history-targets-links">
+            <button
+              type="button"
+              class="history-targets-with-datapoints"
+              title=${msg(
+                "Add every entity that has a datapoint in the visible time range"
+              )}
+              @click=${this._onAddTargetsWithDatapoints}
+            >
+              ${msg("With datapoints")}
+            </button>
+            ${this.rows.length >= 1
+              ? html`<button
+                  type="button"
+                  class="history-targets-clear-all"
+                  @click=${this._onClearAllTargets}
+                >
+                  ${msg("Clear all")}
+                </button>`
+              : nothing}
+          </div>
         </div>
 
         <!--

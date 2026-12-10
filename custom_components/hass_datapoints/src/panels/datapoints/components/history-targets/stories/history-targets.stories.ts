@@ -52,6 +52,8 @@ export default {
         "dp-row-analysis-change",
         "dp-rows-reorder",
         "dp-targets-add-click",
+        "dp-targets-add-with-datapoints",
+        "dp-targets-clear-all",
         "dp-targets-prefs-click",
         "dp-collapsed-entity-click",
       ],

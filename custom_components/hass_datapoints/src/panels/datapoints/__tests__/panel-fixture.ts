@@ -59,6 +59,7 @@ export function createHassFixture(
     admin?: boolean;
     preferences?: RecordWithUnknownValues;
     savedPage?: RecordWithUnknownValues;
+    events?: RecordWithUnknownValues[];
   } = {}
 ) {
   const unsubscribe = vi.fn();
@@ -83,7 +84,7 @@ export function createHassFixture(
         return { start_time: "2025-01-01T00:00:00Z", end_time: END };
       }
       case "hass_datapoints/events": {
-        return { events: [] };
+        return { events: options.events ?? [] };
       }
       case "hass_datapoints/monitors/list": {
         return { monitors: [] };

@@ -99,6 +99,14 @@ export const styles = css`
     outline: none;
   }
 
+  .history-targets-links {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dp-spacing-md);
+    flex: 0 0 auto;
+  }
+
+  .history-targets-with-datapoints,
   .history-targets-clear-all {
     flex: 0 0 auto;
     background: none;
@@ -115,6 +123,8 @@ export const styles = css`
     opacity: 0.85;
   }
 
+  .history-targets-with-datapoints:hover,
+  .history-targets-with-datapoints:focus-visible,
   .history-targets-clear-all:hover,
   .history-targets-clear-all:focus-visible {
     opacity: 1;

@@ -18,6 +18,8 @@ Each target row controls one visible chart series and supports:
 
 When a target is hidden, it can be restored from the same row without losing its configuration.
 
+**With datapoints**, next to **Add target**, adds every entity that has a datapoint (a point or a range) in the visible time range. It uses the zoomed range when the chart is zoomed, skips entities that are already targets, and only counts datapoints linked directly to an entity, not through a device, area or label.
+
 ### Datapoint visibility modes
 
 The history chart can show:

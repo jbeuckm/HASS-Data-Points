@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  entityIdsWithDatapoints,
   mergeTargetSelections,
   normalizeEntityIds,
   normalizeTargetSelection,
@@ -165,6 +166,45 @@ describe("target-selection", () => {
         expect(panelConfigTarget({ entities: ["sensor.b"] })).toEqual({
           entity_id: ["sensor.b"],
         });
+      });
+    });
+  });
+});
+
+describe("entityIdsWithDatapoints", () => {
+  describe("GIVEN datapoints linked to entities, some shared and some already targeted", () => {
+    describe("WHEN entityIdsWithDatapoints is called", () => {
+      it("THEN it returns each new entity once, in first-seen order", () => {
+        expect.assertions(1);
+
+        expect(
+          entityIdsWithDatapoints(
+            [
+              { entity_ids: ["sensor.b", "sensor.a"] },
+              { entity_ids: ["sensor.c", "sensor.b"] },
+              { entity_ids: ["sensor.d"] },
+            ],
+            ["sensor.a"]
+          )
+        ).toEqual(["sensor.b", "sensor.c", "sensor.d"]);
+      });
+    });
+  });
+
+  describe("GIVEN datapoints without entity links or with malformed ids", () => {
+    describe("WHEN entityIdsWithDatapoints is called", () => {
+      it("THEN it ignores them", () => {
+        expect.assertions(2);
+
+        expect(
+          entityIdsWithDatapoints([
+            { entity_ids: [] },
+            {},
+            null,
+            { entity_ids: [" sensor.a ", "", 5] },
+          ])
+        ).toEqual(["sensor.a"]);
+        expect(entityIdsWithDatapoints(undefined)).toEqual([]);
       });
     });
   });
